@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PL 2025/26 Forudsigelse-Scoreboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --pl-purple: #38003c;
+    --pl-green: #00ff85;
+    --pl-white: #fff;
+    --pl-pink: #e90052;
+    --bg: #f5f5f0;
+    --card-bg: #fff;
+    --text-primary: #1a1a1a;
+    --text-muted: #6b6b6b;
+    --border: rgba(0,0,0,0.08);
+    --row-hit-bg: #e6f8ef;
+    --row-hit-text: #1a6637;
+    --row-big-bg: #fdeaea;
+    --row-big-text: #991515;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    color: var(--text-primary);
+  }
+
+  .page {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 2rem 1rem 3rem;
+  }
+
+  /* Header */
+  .header {
+    background: var(--pl-purple);
+    border-radius: 14px;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    right: -30px;
+    top: -30px;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: rgba(0,255,133,0.06);
+    pointer-events: none;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    right: 40px;
+    top: -60px;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: rgba(0,255,133,0.04);
+    pointer-events: none;
+  }
+
+  .pl-logo {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: var(--pl-green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--pl-purple);
+    letter-spacing: -0.5px;
+  }
+
+  .header-text {}
+  .header-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: -0.01em;
+  }
+  .header-sub {
+    font-size: 12px;
+    color: rgba(255,255,255,0.45);
+    margin-top: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+  .tab {
+    padding: 7px 15px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    background: var(--card-bg);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-weight: 500;
+    transition: all 0.13s;
+  }
+  .tab:hover { color: var(--text-primary); border-color: rgba(0,0,0,0.18); }
+  .tab.active {
+    background: var(--pl-purple);
+    color: var(--pl-green);
+    border-color: var(--pl-purple);
+    font-weight: 600;
+  }
+
+  /* Card */
+  .card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  /* Section visibility */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* Leaderboard table */
+  .lb-table { width: 100%; border-collapse: collapse; }
+  .lb-table th {
+    padding: 10px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .lb-table td {
+    padding: 11px 14px;
+    font-size: 14px;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+    color: var(--text-primary);
+  }
+  .lb-table tbody tr:last-child td { border-bottom: none; }
+  .lb-table tbody tr:hover td { background: rgba(56,0,60,0.02); }
+
+  .rank-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .r1 { background: #ffd700; color: #5a3c00; }
+  .r2 { background: #d0d0d0; color: #333; }
+  .r3 { background: #cd7f32; color: #fff; }
+  .rn { background: rgba(0,0,0,0.05); color: var(--text-muted); }
+
+  .score-top { color: #138040; font-weight: 700; font-size: 15px; }
+  .score-bot { color: #c0182a; font-weight: 600; }
+  .score-mid { font-weight: 600; }
+
+  .hits-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #e6f8ef;
+    color: #1a6637;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 8px;
+  }
+  .no-hits { color: var(--text-muted); font-size: 13px; }
+
+  /* Legend */
+  .legend {
+    padding: 10px 14px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+    background: rgba(0,0,0,0.015);
+  }
+  .leg-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  /* Detail view */
+  .detail-header {
+    background: var(--pl-purple);
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .detail-name { font-size: 16px; font-weight: 600; color: #fff; }
+  .detail-sub { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 3px; }
+  .detail-right { display: flex; align-items: center; gap: 12px; }
+  .detail-pts { font-size: 28px; font-weight: 700; color: var(--pl-green); line-height: 1; }
+  .detail-pts-label { font-size: 11px; color: rgba(255,255,255,0.4); text-align: center; margin-top: 2px; }
+  .detail-rank {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .det-table { width: 100%; border-collapse: collapse; }
+  .det-table th {
+    padding: 8px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .det-table td {
+    padding: 8px 12px;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+    color: var(--text-primary);
+  }
+  .det-table tbody tr:last-child td { border-bottom: none; }
+
+  .row-hit td { background: var(--row-hit-bg); color: var(--row-hit-text); font-weight: 500; }
+  .row-big td { background: var(--row-big-bg); color: var(--row-big-text); }
+
+  .pos-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--pl-purple);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .row-hit .pos-circle { background: #1a6637; }
+  .row-big .pos-circle { background: #991515; color: #fff; }
+
+  .check-icon { color: var(--row-hit-text); font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="pl-logo">PL</div>
+    <div class="header-text">
+      <div class="header-title">Premier League 2025/26</div>
+      <div class="header-sub">Forudsigelse · Scoreboard</div>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabBar"></div>
+
+  <div class="card">
+    <div id="oversigt" class="section active">
+      <table class="lb-table">
+        <thead>
+          <tr>
+            <th style="width:44px">#</th>
+            <th>Navn</th>
+            <th>Point</th>
+            <th>Præcise hits</th>
+            <th>Avg. afvigelse</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboard"></tbody>
+      </table>
+      <div class="legend">
+        <span><span class="leg-dot" style="background:#ffd700"></span>1. plads</span>
+        <span><span class="leg-dot" style="background:#e6f8ef;border:1px solid #7dcaa0"></span>Præcist hit</span>
+        <span><span class="leg-dot" style="background:#fdeaea;border:1px solid #f09595"></span>Stor fejl (≥8)</span>
+        <span style="margin-left:auto">Færrest point vinder · Præcist gæt = −1 pt</span>
+      </div>
+    </div>
+
+    <div id="detail-sections"></div>
+  </div>
+
+</div>
+
+<script>
+const actual = [
+  "Arsenal","Man City","Man Utd","Aston Villa","Liverpool",
+  "Bournemouth","Sunderland","Brighton","Brentford","Chelsea",
+  "Fulham","Newcastle","Everton","Leeds","Crystal Palace",
+  "Nottingham Forest","Tottenham","West Ham","Burnley","Wolves"
+];
+
+const predictions = {
+  Simon: ["Chelsea","Liverpool","Man City","Arsenal","Aston Villa","Newcastle","Man Utd","Fulham","Nottingham Forest","Everton","Tottenham","Crystal Palace","Brighton","West Ham","Bournemouth","Brentford","Burnley","Wolves","Leeds","Sunderland"],
+  Hussein: ["Chelsea","Man City","Liverpool","Arsenal","Tottenham","Man Utd","Newcastle","Aston Villa","Brighton","Bournemouth","Nottingham Forest","Fulham","Crystal Palace","Everton","West Ham","Brentford","Burnley","Wolves","Leeds","Sunderland"],
+  Edman: ["Liverpool","Man City","Chelsea","Arsenal","Aston Villa","Tottenham","Man Utd","Fulham","Everton","West Ham","Newcastle","Brighton","Crystal Palace","Nottingham Forest","Wolves","Bournemouth","Sunderland","Brentford","Leeds","Burnley"],
+  Poul: ["Liverpool","Man City","Arsenal","Chelsea","Man Utd","Aston Villa","Tottenham","Newcastle","Fulham","Crystal Palace","Everton","Nottingham Forest","Brighton","West Ham","Brentford","Bournemouth","Wolves","Leeds","Burnley","Sunderland"],
+  Milos: ["Man City","Arsenal","Chelsea","Liverpool","Man Utd","Newcastle","Aston Villa","Tottenham","West Ham","Brighton","Crystal Palace","Burnley","Bournemouth","Leeds","Everton","Brentford","Nottingham Forest","Fulham","Wolves","Sunderland"],
+  Hassan: ["Man Utd","Liverpool","Chelsea","Arsenal","Man City","Newcastle","Aston Villa","Tottenham","Fulham","Nottingham Forest","Brighton","Bournemouth","Everton","Crystal Palace","West Ham","Wolves","Leeds","Brentford","Burnley","Sunderland"],
+  Andrup: ["Liverpool","Man City","Arsenal","Chelsea","Newcastle","Aston Villa","Tottenham","Man Utd","Crystal Palace","Nottingham Forest","Everton","Fulham","Brighton","West Ham","Brentford","Bournemouth","Wolves","Sunderland","Leeds","Burnley"]
+};
+
+function calcScore(pred) {
+  let total = 0, hits = 0;
+  const details = [];
+  pred.forEach((team, i) => {
+    const guessedPos = i + 1;
+    const actualPos = actual.indexOf(team) + 1;
+    if (!actualPos) { details.push({team,guessedPos,actualPos:'?',diff:10,pts:10}); total+=10; return; }
+    const diff = Math.abs(guessedPos - actualPos);
+    const pts = diff === 0 ? -1 : diff;
+    total += pts; if (diff === 0) hits++;
+    details.push({team,guessedPos,actualPos,diff,pts});
+  });
+  const valid = details.filter(d => d.actualPos !== '?').map(d => d.diff);
+  const avg = (valid.reduce((s,v) => s+v, 0) / valid.length).toFixed(1);
+  return {total, hits, details, avg};
+}
+
+const results = {};
+Object.entries(predictions).forEach(([n,p]) => { results[n] = calcScore(p); });
+const sorted = Object.entries(results).sort((a,b) => a[1].total - b[1].total);
+
+const tabBar = document.getElementById('tabBar');
+const detailSections = document.getElementById('detail-sections');
+
+function makeTab(id, label, active) {
+  const btn = document.createElement('button');
+  btn.className = 'tab' + (active ? ' active' : '');
+  btn.textContent = label;
+  btn.dataset.target = id;
+  btn.onclick = () => showTab(id);
+  tabBar.appendChild(btn);
+}
+
+makeTab('oversigt', 'Oversigt', true);
+sorted.forEach(([name]) => makeTab('detail-' + name.toLowerCase(), name, false));
+
+const tbody = document.getElementById('leaderboard');
+sorted.forEach(([name, r], idx) => {
+  const rc = idx === 0 ? 'r1' : idx === 1 ? 'r2' : idx === 2 ? 'r3' : 'rn';
+  const sc = idx === 0 ? 'score-top' : idx === sorted.length - 1 ? 'score-bot' : 'score-mid';
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><span class="rank-num ${rc}">${idx+1}</span></td>
+    <td style="font-weight:${idx===0?'600':'400'}">${name}</td>
+    <td><span class="${sc}">${r.total}</span></td>
+    <td>${r.hits > 0 ? `<span class="hits-tag">✓ ${r.hits}</span>` : '<span class="no-hits">—</span>'}</td>
+    <td style="color:var(--text-muted);font-size:13px">${r.avg}</td>
+  `;
+  tbody.appendChild(tr);
+});
+
+sorted.forEach(([name, r], idx) => {
+  const sec = document.createElement('div');
+  sec.id = 'detail-' + name.toLowerCase();
+  sec.className = 'section';
+  const rank = idx + 1;
+  const rc = rank===1?'r1':rank===2?'r2':rank===3?'r3':'rn';
+  let rows = '';
+  r.details.forEach(d => {
+    const isHit = d.diff === 0;
+    const isBig = d.diff >= 8;
+    const rowClass = isHit ? 'row-hit' : isBig ? 'row-big' : '';
+    rows += `<tr class="${rowClass}">
+      <td><span class="pos-circle">${d.guessedPos}</span></td>
+      <td style="font-weight:500">${d.team}</td>
+      <td>${d.actualPos === '?' ? '?' : d.actualPos}</td>
+      <td>${isHit ? '✓' : d.actualPos === '?' ? '?' : '+'+d.diff}</td>
+      <td>${isHit ? '−1' : d.pts}</td>
+    </tr>`;
+  });
+  sec.innerHTML = `
+    <div class="detail-header">
+      <div>
+        <div class="detail-name">${name}</div>
+        <div class="detail-sub">${r.hits} præcise hit${r.hits!==1?'s':''} · avg. afvigelse ${r.avg}</div>
+      </div>
+      <div class="detail-right">
+        <div>
+          <div class="detail-pts">${r.total}</div>
+          <div class="detail-pts-label">point</div>
+        </div>
+        <span class="rank-num ${rc}" style="width:32px;height:32px;font-size:13px">${rank}</span>
+      </div>
+    </div>
+    <table class="det-table">
+      <thead><tr><th>Gættet</th><th>Hold</th><th>Faktisk</th><th>Diff</th><th>Point</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+  detailSections.appendChild(sec);
+});
+
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  const sec = document.getElementById(id);
+  if (sec) sec.classList.add('active');
+  document.querySelectorAll('.tab').forEach(t => {
+    if (t.dataset.target === id) t.classList.add('active');
+  });
+}
+</script>
+</body>
+</html>
